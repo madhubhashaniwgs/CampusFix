@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -41,7 +41,7 @@ export default function IssueDetailsPage() {
   const [copied, setCopied] = useState(false);
   const [photoModalOpen, setPhotoModalOpen] = useState(false);
 
-  const fetchIssue = async () => {
+  const fetchIssue = useCallback(async () => {
     try {
       setLoading(true);
       setError('');
@@ -52,15 +52,17 @@ export default function IssueDetailsPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [id]);
 
   useEffect(() => {
-    fetchIssue();
-  }, [id]);
+    const timer = setTimeout(fetchIssue, 0);
+    return () => clearTimeout(timer);
+  }, [fetchIssue]);
 
   useRealtimeRefresh(
     ['issue:created', 'issue:assigned', 'issue:status_changed', 'issue:updated'],
-    fetchIssue
+    fetchIssue,
+    [fetchIssue]
   );
 
   const handleCopyTicket = async () => {

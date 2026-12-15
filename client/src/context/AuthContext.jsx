@@ -27,7 +27,7 @@ export const AuthProvider = ({ children }) => {
       try {
         const response = await getCurrentUser();
         setUser(response.data);
-      } catch (error) {
+      } catch {
         sessionStorage.removeItem(SESSION_HINT_KEY);
         setUser(null);
       } finally {
@@ -82,6 +82,7 @@ export const AuthProvider = ({ children }) => {
   );
 };
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const useAuth = () => {
   const context = useContext(AuthContext);
 

@@ -8,6 +8,16 @@ import { initSocket } from './socket/socketServer.js';
 dotenv.config();
 validateEnv();
 
+// Safe startup diagnostic: report configuration state only,
+// never the key value or any part of it.
+if (process.env.RESEND_API_KEY) {
+  console.log('Email: Resend API key configured - real delivery enabled.');
+} else {
+  console.warn(
+    'Email: RESEND_API_KEY is not set - running in dev mode (messages logged, not sent).'
+  );
+}
+
 const PORT = process.env.PORT || 5000;
 
 const startServer = async () => {

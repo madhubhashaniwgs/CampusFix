@@ -126,14 +126,18 @@ export default function AdminIssuesPage() {
   );
 
   useEffect(() => {
-    fetchCounts();
-    getStaffMembers()
-      .then((res) => setStaffMembers(res.data || []))
-      .catch(() => setStaffMembers([]));
+    const timer = setTimeout(() => {
+      fetchCounts();
+      getStaffMembers()
+        .then((res) => setStaffMembers(res.data || []))
+        .catch(() => setStaffMembers([]));
+    }, 0);
+    return () => clearTimeout(timer);
   }, [fetchCounts]);
 
   useEffect(() => {
-    fetchIssues(page);
+    const timer = setTimeout(() => fetchIssues(page), 0);
+    return () => clearTimeout(timer);
   }, [fetchIssues, page]);
 
   useRealtimeRefresh(

@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { changePassword } from '../services/authService';
 import { useToast } from '../context/ToastContext';
@@ -9,7 +8,6 @@ import AppLayout from '../components/layouts/AppLayout';
 
 export default function ProfilePage() {
   const { user } = useAuth();
-  const navigate = useNavigate();
   const { success, error: toastError } = useToast();
 
   const [formData, setFormData] = useState({

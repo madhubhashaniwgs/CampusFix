@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -54,7 +54,7 @@ export default function AdminIssueDetailsPage() {
   const [photoModalOpen, setPhotoModalOpen] = useState(false);
   const [copied, setCopied] = useState(false);
 
-  const fetchIssueAndStaff = async () => {
+  const fetchIssueAndStaff = useCallback(async () => {
     try {
       setLoading(true);
       setError('');
@@ -73,15 +73,17 @@ export default function AdminIssueDetailsPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [id]);
 
   useEffect(() => {
-    fetchIssueAndStaff();
-  }, [id]);
+    const timer = setTimeout(fetchIssueAndStaff, 0);
+    return () => clearTimeout(timer);
+  }, [fetchIssueAndStaff]);
 
   useRealtimeRefresh(
     ['issue:created', 'issue:assigned', 'issue:status_changed', 'issue:updated'],
-    fetchIssueAndStaff
+    fetchIssueAndStaff,
+    [fetchIssueAndStaff]
   );
 
   const handleAssignStaff = async () => {
