@@ -42,11 +42,9 @@ export default function IssuePhoto({
   src,
   alt = 'Facility issue photo',
   category = 'other',
-  ticketId,
   variant = 'banner', // 'banner' | 'card' | 'thumbnail' | 'detail'
   className = '',
   onClick,
-  showInspectHint = false,
 }) {
   const [hasError, setHasError] = useState(false);
   const normalizedCat = (category || 'other').toLowerCase();

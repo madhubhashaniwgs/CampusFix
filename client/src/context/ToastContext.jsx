@@ -8,23 +8,26 @@ let toastIdCounter = 0;
 export const ToastProvider = ({ children }) => {
   const [toasts, setToasts] = useState([]);
 
-  const addToast = useCallback(({ type = 'info', title, message, duration = 4000 }) => {
-    const id = ++toastIdCounter;
-    const newToast = { id, type, title, message, duration };
-
-    setToasts((prev) => [...prev, newToast]);
-
-    if (duration > 0) {
-      setTimeout(() => {
-        removeToast(id);
-      }, duration);
-    }
-    return id;
-  }, []);
-
   const removeToast = useCallback((id) => {
     setToasts((prev) => prev.filter((t) => t.id !== id));
   }, []);
+
+  const addToast = useCallback(
+    ({ type = 'info', title, message, duration = 4000 }) => {
+      const id = ++toastIdCounter;
+      const newToast = { id, type, title, message, duration };
+
+      setToasts((prev) => [...prev, newToast]);
+
+      if (duration > 0) {
+        setTimeout(() => {
+          removeToast(id);
+        }, duration);
+      }
+      return id;
+    },
+    [removeToast]
+  );
 
   const success = useCallback(
     (message, title = 'Success', duration = 3500) => {
@@ -108,6 +111,7 @@ const ToastItem = ({ toast, onClose }) => {
   );
 };
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const useToast = () => {
   const context = useContext(ToastContext);
   if (!context) {
