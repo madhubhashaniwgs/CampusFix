@@ -7,6 +7,9 @@ import { io as ioClient } from 'socket.io-client';
 import dotenv from 'dotenv';
 dotenv.config();
 process.env.NODE_ENV = 'test';
+// Block real Resend delivery during tests — empty string prevents
+// dotenv populate() from re-adding the key from .env.
+process.env.RESEND_API_KEY = '';
 process.env.MONGODB_URI = (process.env.MONGODB_URI || '').replace(
   /\/[^/?]+(\?|$)/,
   '/campusfix_test$1'

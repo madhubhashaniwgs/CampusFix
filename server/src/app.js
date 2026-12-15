@@ -1,3 +1,7 @@
+// Must be the first import: ES module imports are evaluated before
+// this file's body runs, so dotenv has to load here to guarantee
+// process.env is populated before routes/services are evaluated.
+import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';

@@ -8,6 +8,10 @@ import bcrypt from 'bcryptjs';
 // so middleware (rate limiters, error handling) sees NODE_ENV=test.
 dotenv.config();
 process.env.NODE_ENV = 'test';
+// Never let a real RESEND_API_KEY from .env trigger live email
+// delivery during tests — emailService.send is stubbed per-suite.
+// Empty string (not delete) so dotenv's populate() won't re-add it.
+process.env.RESEND_API_KEY = '';
 
 const TEST_DB_NAME = 'campusfix_test';
 const VALID_PASSWORD = 'TestPass123';
@@ -2247,9 +2251,11 @@ describe('Admin account creation', () => {
     await createUserDirect({ email: 'stu_noperm@test.com', role: 'student' });
     await loginAs('stu_noperm@test.com');
     assert.equal(
-      (await api('POST', '/api/users/admin', {
-        body: { fullName: 'X', email: 'x2@test.com', password: VALID_PASSWORD },
-      })).status,
+      (
+        await api('POST', '/api/users/admin', {
+          body: { fullName: 'X', email: 'x2@test.com', password: VALID_PASSWORD },
+        })
+      ).status,
       403
     );
   });

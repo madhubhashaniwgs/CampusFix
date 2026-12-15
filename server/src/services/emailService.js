@@ -41,18 +41,19 @@ const row = (label, value) => `
 
 class EmailService {
   constructor() {
-    this.enabled = Boolean(process.env.RESEND_API_KEY);
     this.from = process.env.EMAIL_FROM || 'CampusFix <noreply@campusfix.app>';
   }
 
+  // Read lazily: the key may be absent at module-evaluation time in
+  // some contexts, and tests toggle it per-case.
   isConfigured() {
-    return this.enabled;
+    return Boolean(process.env.RESEND_API_KEY);
   }
 
   async send({ to, subject, html, text }) {
     if (!to) return false;
 
-    if (!this.enabled) {
+    if (!this.isConfigured()) {
       // Development/test mode: no real delivery, no secrets logged.
       console.log(
         `[${new Date().toISOString()}] Email (dev mode, not sent) to=${to} subject="${subject}"`

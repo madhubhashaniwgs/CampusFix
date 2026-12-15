@@ -38,8 +38,7 @@ before(async () => {
 
   // keyGenerator reads a header so tests can simulate IPs;
   // ipKeyGenerator normalizes IPv6 per express-rate-limit rules.
-  const keyByIp = (req) =>
-    ipKeyGenerator(req.headers['x-test-ip'] || req.ip);
+  const keyByIp = (req) => ipKeyGenerator(req.headers['x-test-ip'] || req.ip);
 
   const loginLimiter = createRateLimiter('Too many login attempts. Please try again later.', {
     windowMs: WINDOW_MS,
