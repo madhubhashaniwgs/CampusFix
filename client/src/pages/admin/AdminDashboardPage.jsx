@@ -1,6 +1,5 @@
-import { useEffect, useState, useMemo } from 'react';
+import { useCallback, useEffect, useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useAuth } from '../../context/AuthContext';
 import {
   ClipboardList,
   AlertCircle,
@@ -11,9 +10,6 @@ import {
   ArrowRight,
   TrendingUp,
   Sparkles,
-  MapPin,
-  Calendar,
-  Image as ImageIcon,
   UserPlus,
 } from 'lucide-react';
 
@@ -36,7 +32,6 @@ import { useToast } from '../../context/ToastContext';
 import { useRealtimeRefresh } from '../../hooks/useRealtime';
 
 export default function AdminDashboardPage() {
-  const { user } = useAuth();
   const navigate = useNavigate();
   const { success, error: toastError } = useToast();
 
@@ -55,7 +50,7 @@ export default function AdminDashboardPage() {
   const [activePhoto, setActivePhoto] = useState({ isOpen: false, src: '', title: '' });
   const [assigningId, setAssigningId] = useState(null);
 
-  const fetchDashboard = async () => {
+  const fetchDashboard = useCallback(async () => {
     try {
       setLoading(true);
       const [issuesRes, staffRes, total, reported, assigned, inProgress, resolved, unassigned] =
@@ -88,16 +83,18 @@ export default function AdminDashboardPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
-    fetchDashboard();
+    const timer = setTimeout(fetchDashboard, 0);
 
     // Auto-refresh dashboard data every 30 seconds.
     const interval = setInterval(fetchDashboard, 30000);
-    return () => clearInterval(interval);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    return () => {
+      clearTimeout(timer);
+      clearInterval(interval);
+    };
+  }, [fetchDashboard]);
 
   useRealtimeRefresh(
     [

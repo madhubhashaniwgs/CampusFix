@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import {
   Search,
   X,
@@ -65,35 +65,38 @@ export default function AdminUsersPage() {
   });
   const [adminSubmitting, setAdminSubmitting] = useState(false);
 
-  const fetchUsers = async (targetPage = 1) => {
-    try {
-      setLoading(true);
-      const res = await getUsers({
-        role: roleFilter || undefined,
-        status: statusFilter || undefined,
-        page: targetPage,
-        limit: PAGE_SIZE,
-      });
-      setUsers(res.data?.users || []);
-      setPagination(
-        res.data?.pagination || {
+  const fetchUsers = useCallback(
+    async (targetPage = 1) => {
+      try {
+        setLoading(true);
+        const res = await getUsers({
+          role: roleFilter || undefined,
+          status: statusFilter || undefined,
           page: targetPage,
-          pageSize: PAGE_SIZE,
-          totalItems: 0,
-          totalPages: 0,
-        }
-      );
-    } catch (err) {
-      toastError(err.response?.data?.message || 'Unable to load users.');
-    } finally {
-      setLoading(false);
-    }
-  };
+          limit: PAGE_SIZE,
+        });
+        setUsers(res.data?.users || []);
+        setPagination(
+          res.data?.pagination || {
+            page: targetPage,
+            pageSize: PAGE_SIZE,
+            totalItems: 0,
+            totalPages: 0,
+          }
+        );
+      } catch (err) {
+        toastError(err.response?.data?.message || 'Unable to load users.');
+      } finally {
+        setLoading(false);
+      }
+    },
+    [roleFilter, statusFilter, toastError]
+  );
 
   useEffect(() => {
-    fetchUsers(1);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [roleFilter, statusFilter]);
+    const timer = setTimeout(() => fetchUsers(1), 0);
+    return () => clearTimeout(timer);
+  }, [fetchUsers]);
 
   const handleCreateAdmin = async (e) => {
     e.preventDefault();

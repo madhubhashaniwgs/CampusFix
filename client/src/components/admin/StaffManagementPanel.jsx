@@ -1,5 +1,4 @@
-import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useCallback, useEffect, useState } from 'react';
 import {
   Users,
   UserPlus,
@@ -29,7 +28,6 @@ const emptyForm = {
 };
 
 export default function StaffManagementPanel() {
-  const navigate = useNavigate();
   const { success, error: toastError } = useToast();
 
   const PAGE_SIZE = 10;
@@ -49,41 +47,46 @@ export default function StaffManagementPanel() {
   const [showPassword, setShowPassword] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
 
-  const fetchStaff = async (targetPage = 1) => {
-    try {
-      setLoading(true);
-      const [staffRes, pendingRes] = await Promise.all([
-        getStaffMembers({ page: targetPage, limit: PAGE_SIZE }),
-        getUsers({ role: 'staff', status: 'pending', limit: 100 }),
-      ]);
-      setStaffMembers(staffRes.data?.staff || []);
-      setPagination(
-        staffRes.data?.pagination || {
-          page: targetPage,
-          pageSize: PAGE_SIZE,
-          totalItems: 0,
-          totalPages: 0,
-        }
-      );
-      setPendingStaff(pendingRes.data?.users || []);
-    } catch (err) {
-      toastError(err.response?.data?.message || 'Unable to load staff directory.');
-    } finally {
-      setLoading(false);
-    }
-  };
+  const fetchStaff = useCallback(
+    async (targetPage = 1) => {
+      try {
+        setLoading(true);
+        const [staffRes, pendingRes] = await Promise.all([
+          getStaffMembers({ page: targetPage, limit: PAGE_SIZE }),
+          getUsers({ role: 'staff', status: 'pending', limit: 100 }),
+        ]);
+        setStaffMembers(staffRes.data?.staff || []);
+        setPagination(
+          staffRes.data?.pagination || {
+            page: targetPage,
+            pageSize: PAGE_SIZE,
+            totalItems: 0,
+            totalPages: 0,
+          }
+        );
+        setPendingStaff(pendingRes.data?.users || []);
+      } catch (err) {
+        toastError(err.response?.data?.message || 'Unable to load staff directory.');
+      } finally {
+        setLoading(false);
+      }
+    },
+    [toastError]
+  );
 
   const goToPage = (p) => {
     if (p >= 1 && p <= pagination.totalPages) fetchStaff(p);
   };
 
   useEffect(() => {
-    fetchStaff(1);
-  }, []);
+    const timer = setTimeout(() => fetchStaff(1), 0);
+    return () => clearTimeout(timer);
+  }, [fetchStaff]);
 
   useRealtimeRefresh(
     ['staff:created', 'staff:approved', 'staff:rejected', 'dashboard:stats_updated'],
-    () => fetchStaff(pagination.page)
+    () => fetchStaff(pagination.page),
+    [fetchStaff, pagination.page]
   );
 
   const handleChange = (e) => {
@@ -455,10 +458,12 @@ export default function StaffManagementPanel() {
                 <div className="mt-5 pt-3 border-t border-purple-100 flex items-center justify-between text-xs">
                   <span className="text-[11px] text-purple-700 font-semibold">
                     Added{' '}
-                    {new Date(staff.createdAt || Date.now()).toLocaleDateString('en-GB', {
-                      month: 'short',
-                      year: 'numeric',
-                    })}
+                    {staff.createdAt
+                      ? new Date(staff.createdAt).toLocaleDateString('en-GB', {
+                          month: 'short',
+                          year: 'numeric',
+                        })
+                      : '—'}
                   </span>
 
                   <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-full border border-emerald-300">

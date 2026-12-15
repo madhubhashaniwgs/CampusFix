@@ -1,14 +1,23 @@
 import { useState, useEffect } from 'react';
-import { X, ZoomIn, ZoomOut, RotateCw, Download, ExternalLink } from 'lucide-react';
+import { X, ZoomIn, ZoomOut, RotateCw, Download } from 'lucide-react';
 
 export default function ImageModal({ isOpen, src, alt = 'Attached photo', title, onClose }) {
   const [scale, setScale] = useState(1);
   const [rotation, setRotation] = useState(0);
 
-  useEffect(() => {
+  // Reset zoom/rotation whenever the modal opens. Adjusting state
+  // during render (instead of an effect) avoids a cascading render.
+  const [wasOpen, setWasOpen] = useState(isOpen);
+  if (isOpen !== wasOpen) {
+    setWasOpen(isOpen);
     if (isOpen) {
       setScale(1);
       setRotation(0);
+    }
+  }
+
+  useEffect(() => {
+    if (isOpen) {
       const handleKeyDown = (e) => {
         if (e.key === 'Escape') onClose();
       };

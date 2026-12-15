@@ -1,4 +1,4 @@
-import { useEffect, useState, useMemo } from 'react';
+import { useCallback, useEffect, useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import {
@@ -45,7 +45,7 @@ export default function StaffDashboardPage() {
   const [activePhoto, setActivePhoto] = useState({ isOpen: false, src: '', title: '' });
   const [statusModalIssue, setStatusModalIssue] = useState(null);
 
-  const fetchDashboard = async () => {
+  const fetchDashboard = useCallback(async () => {
     try {
       setLoading(true);
       const [issuesRes, assigned, inProgress, resolved] = await Promise.all([
@@ -68,16 +68,18 @@ export default function StaffDashboardPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
-    fetchDashboard();
+    const timer = setTimeout(fetchDashboard, 0);
 
     // Auto-refresh dashboard data every 30 seconds.
     const interval = setInterval(fetchDashboard, 30000);
-    return () => clearInterval(interval);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    return () => {
+      clearTimeout(timer);
+      clearInterval(interval);
+    };
+  }, [fetchDashboard]);
 
   useRealtimeRefresh(
     [

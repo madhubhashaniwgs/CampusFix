@@ -126,11 +126,13 @@ export default function MyIssuesPage() {
   );
 
   useEffect(() => {
-    fetchCounts();
+    const timer = setTimeout(fetchCounts, 0);
+    return () => clearTimeout(timer);
   }, [fetchCounts]);
 
   useEffect(() => {
-    fetchIssues(page);
+    const timer = setTimeout(() => fetchIssues(page), 0);
+    return () => clearTimeout(timer);
   }, [fetchIssues, page]);
 
   useRealtimeRefresh(

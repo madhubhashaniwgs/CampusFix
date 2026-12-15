@@ -7,7 +7,6 @@ import {
   LayoutDashboard,
   ClipboardList,
   PlusCircle,
-  Users,
   UserRound,
   LogOut,
   Menu,
@@ -17,7 +16,7 @@ import {
   BarChart3,
 } from 'lucide-react';
 
-export default function AppLayout({ children, activeNav }) {
+export default function AppLayout({ children }) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
@@ -36,9 +35,13 @@ export default function AppLayout({ children, activeNav }) {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  useEffect(() => {
+  // Close the mobile drawer on navigation. Adjusting state during
+  // render avoids a cascading render from an effect.
+  const [prevPath, setPrevPath] = useState(location.pathname);
+  if (location.pathname !== prevPath) {
+    setPrevPath(location.pathname);
     setMobileMenuOpen(false);
-  }, [location.pathname]);
+  }
 
   const handleLogout = async () => {
     try {
